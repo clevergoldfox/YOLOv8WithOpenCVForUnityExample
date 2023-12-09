@@ -177,10 +177,14 @@ namespace YOLOv8WithOpenCVForUnity
 
             det.Dispose();
 
+
             List<Mat> results = new List<Mat>();
             results.Add(det_c0_c6);
             results.Add(masks);
 
+
+            // results[0] = [n, 6] (xyxy, conf, cls)
+            // results[1] = [n, 160, 160] or [n, 640, 640] (masks) 
             return results;
         }
 
@@ -227,7 +231,7 @@ namespace YOLOv8WithOpenCVForUnity
                     float[] box_arr = new float[4];
                     box_delta.get(i, 0, box_arr);
 
-                    pickup_blob_numx6mask.put(ind, 0, new float[] { box_arr[0], box_arr[1], box_arr[2], box_arr[3], ((float)minmax.maxVal * conf), (float)minmax.maxLoc.x });
+                    pickup_blob_numx6mask.put(ind, 0, new float[] { box_arr[0], box_arr[1], box_arr[2], box_arr[3], conf, (float)minmax.maxLoc.x });
 
                     float[] mask_arr = new float[num_masks];
                     mask_delta.get(i, 0, mask_arr);
@@ -498,9 +502,9 @@ namespace YOLOv8WithOpenCVForUnity
             if (masks.empty())
                 return;
 
-            int n = masks.size(0);// 3
-            int h = masks.size(1);// 160
-            int w = masks.size(2);// 160
+            int n = masks.size(0);
+            int h = masks.size(1);
+            int w = masks.size(2);
 
             float maxSize = Mathf.Max((float)image.size().width, (float)image.size().height);
             int mask_w = (int)(w * image.width() / maxSize);
